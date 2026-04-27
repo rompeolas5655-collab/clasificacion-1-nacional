@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Fase de Ascenso Balonmano</title>
+    <style>
+        :root {
+            --rojo: #e3000f;
+            --naranja: #e85d04;
+            --gris-claro: #f0f0f0;
+            --gris-oscuro: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: var(--gris-oscuro);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1, h2 {
+            color: var(--rojo);
+            text-align: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        @media (min-width: 900px) {
+            .container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        /* Estilos de los partidos */
+        .partidos-list {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header-bg {
+            background: linear-gradient(90deg, var(--rojo) 50%, var(--naranja) 100%);
+            color: white;
+            padding: 10px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+        .jornada {
+            background: var(--rojo);
+            color: white;
+            padding: 5px 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .match-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .match-row:nth-child(even) {
+            background-color: var(--gris-claro);
+        }
+        .team {
+            flex: 1;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+        .team.right {
+            text-align: right;
+        }
+        .score-inputs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 15px;
+            background: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+        }
+        input[type="number"] {
+            width: 40px;
+            text-align: center;
+            border: none;
+            font-size: 1.1em;
+            font-weight: bold;
+            outline: none;
+        }
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .date {
+            width: 80px;
+            text-align: right;
+            font-size: 0.8em;
+            color: #666;
+            font-weight: bold;
+        }
+
+        /* Estilos de la tabla de clasificación */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: var(--rojo);
+            color: white;
+            font-size: 0.9em;
+        }
+        td.equipo {
+            text-align: left;
+            font-weight: bold;
+        }
+        tr:nth-child(even) { background-color: var(--gris-claro); }
+        .pts {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: var(--rojo);
+        }
+        .pos-1 {
+            border-left: 5px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Simulador Fase de Ascenso</h1>
+    
+    <div class="container">
+        <div>
+            <h2>Calendario de Partidos</h2>
+            <div class="partidos-list" id="matches-container">
+                </div>
+        </div>
+
+        <div>
+            <h2>Clasificación</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>EQUIPO</th>
+                        <th>PJ</th>
+                        <th>PG</th>
+                        <th>PE</th>
+                        <th>PP</th>
+                        <th>GF</th>
+                        <th>GC</th>
+                        <th>DIF</th>
+                        <th>PTS</th>
+                    </tr>
+                </thead>
+                <tbody id="clasificacion-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Definición de los equipos
+        const teams = [
+            { id: 0, name: "VALINOX NOVÁS" },
+            { id: 1, name: "CLUB BALONMANO ROMO BROKER KIROL" },
+            { id: 2, name: "CLUB BALONMANO CANTERA SUR" },
+            { id: 3, name: "BM CAJA RURAL DE ZAMORA" }
+        ];
+
+        // Definición de los partidos basados en la imagen
+        const matches = [
+            { id: 1, day: "08/05/2026", t1: 0, t2: 1, g1: null, g2: null },
+            { id: 2, day: "08/05/2026", t1: 2, t2: 3, g1: null, g2: null },
+            { id: 3, day: "09/05/2026", t1: 0, t2: 2, g1: null, g2: null },
+            { id: 4, day: "09/05/2026", t1: 3, t2: 1, g1: null, g2: null },
+            { id: 5, day: "10/05/2026", t1: 0, t2: 3, g1: null, g2: null },
+            { id: 6, day: "10/05/2026", t1: 1, t2: 2, g1: null, g2: null }
+        ];
+
+        // Función para renderizar los partidos en el HTML
+        function renderMatches() {
+            const container = document.getElementById('matches-container');
+            let html = `<div class="header-bg"><span>EQUIPOS</span><span>MARCADOR FECHA</span></div>`;
+            
+            let currentDay = "";
+
+            matches.forEach((m, index) => {
+                if (m.day !== currentDay) {
+                    currentDay = m.day;
+                }
+                
+                html += `
+                    <div class="match-row">
+                        <div class="team">${teams[m.t1].name}</div>
+                        <div class="score-inputs">
+                            <input type="number" min="0" oninput="updateScore(${index}, 1, this.value)" placeholder="-">
+                            <span> - </span>
+                            <input type="number" min="0" oninput="updateScore(${index}, 2, this.value)" placeholder="-">
+                        </div>
+                        <div class="team right">${teams[m.t2].name}</div>
+                        <div class="date">${m.day}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Función que se llama cuando el usuario teclea un resultado
+        function updateScore(matchIndex, teamPos, value) {
+            let val = value === "" ? null : parseInt(value);
+            if (teamPos === 1) {
+                matches[matchIndex].g1 = val;
+            } else {
+                matches[matchIndex].g2 = val;
+            }
+            calculateStandings();
+        }
+
+        // Función para calcular y renderizar la clasificación
+        function calculateStandings() {
+            // Inicializar estadísticas
+            let stats = teams.map(t => ({
+                id: t.id,
+                name: t.name,
+                pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0
+            }));
+
+            // Procesar los resultados de los partidos jugados
+            matches.forEach(m => {
+                if (m.g1 !== null && m.g2 !== null && !isNaN(m.g1) && !isNaN(m.g2)) {
+                    let st1 = stats.find(s => s.id === m.t1);
+                    let st2 = stats.find(s => s.id === m.t2);
+
+                    st1.pj++; st2.pj++;
+                    st1.gf += m.g1; st1.gc += m.g2;
+                    st2.gf += m.g2; st2.gc += m.g1;
+
+                    if (m.g1 > m.g2) {
+                        st1.pg++; st1.pts += 2;
+                        st2.pp++;
+                    } else if (m.g1 === m.g2) {
+                        st1.pe++; st1.pts += 1;
+                        st2.pe++; st2.pts += 1;
+                    } else {
+                        st2.pg++; st2.pts += 2;
+                        st1.pp++;
+                    }
+                }
+            });
+
+            // Ordenar clasificación
+            stats.sort((a, b) => {
+                // 1. Puntos
+                if (a.pts !== b.pts) return b.pts - a.pts;
+
+                // 2. Golaveraje particular (Si están empatados a puntos, miramos su enfrentamiento directo)
+                let h2hMatch = matches.find(m => 
+                    (m.t1 === a.id && m.t2 === b.id) || 
+                    (m.t1 === b.id && m.t2 === a.id)
+                );
+
+                if (h2hMatch && h2hMatch.g1 !== null && h2hMatch.g2 !== null) {
+                    let aGoals = h2hMatch.t1 === a.id ? h2hMatch.g1 : h2hMatch.g2;
+                    let bGoals = h2hMatch.t1 === b.id ? h2hMatch.g1 : h2hMatch.g2;
+                    
+                    if (aGoals !== bGoals) {
+                        return bGoals - aGoals; // El que ganó el duelo directo pasa por delante
+                    }
+                }
+
+                // 3. Golaveraje general (Diferencia de goles total)
+                let aDiff = a.gf - a.gc;
+                let bDiff = b.gf - b.gc;
+                if (aDiff !== bDiff) return bDiff - aDiff;
+
+                // 4. Goles a favor (El que haya marcado más goles en total)
+                return b.gf - a.gf;
+            });
+
+            // Renderizar tabla
+            const tbody = document.getElementById('clasificacion-body');
+            tbody.innerHTML = "";
+            stats.forEach((s, index) => {
+                let diff = s.gf - s.gc;
+                let diffStr = diff > 0 ? `+${diff}` : diff;
+                let isFirst = index === 0 ? "pos-1" : "";
+                
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="${isFirst}">${index + 1}</td>
+                        <td class="equipo">${s.name}</td>
+                        <td>${s.pj}</td>
+                        <td>${s.pg}</td>
+                        <td>${s.pe}</td>
+                        <td>${s.pp}</td>
+                        <td>${s.gf}</td>
+                        <td>${s.gc}</td>
+                        <td>${diffStr}</td>
+                        <td class="pts">${s.pts}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Inicializar la app
+        renderMatches();
+        calculateStandings();
+
+    </script>
+</body>
+</html>
